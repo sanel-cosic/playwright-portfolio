@@ -3,6 +3,10 @@
 import { test, expect } from '../../fixtures';
 
 test.describe('QAP-5 Contact dialog', () => {
+  // Reduced motion: the site then skips its 3D hero animation (WebGL). In CI Chromium (software
+  // WebGL) it made the home page take ~15 s to load and each click 4–5 s. Animation: home.spec.ts.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
   test.beforeEach(async ({ nitHome }) => {
     await nitHome.goto('?lang=bs');
   });

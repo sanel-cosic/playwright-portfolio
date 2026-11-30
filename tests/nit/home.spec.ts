@@ -16,6 +16,9 @@ test.describe('QAP-5 Home shell', () => {
 
   test('page loads without script errors or own failed requests', async ({ nitHome, page, browserName }) => {
     test.skip(browserName === 'webkit', 'Known issue in WebKit, agreed with the site owner (2026-11-30): skipped for now');
+    // Full motion on purpose: script errors of the 3D hero animation must be caught too. With
+    // software WebGL (CI containers) load took ~15 s and each tab click 4–5 s, so allow triple time.
+    test.slow();
     // 1. Attach listeners before goto, load the page and select each service tab once
     const pageErrors: string[] = [];
     const failedOwnRequests: string[] = [];
