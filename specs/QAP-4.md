@@ -15,7 +15,7 @@ Test plan for Jira epic QAP-4 "nIT - UI overhaul (v2)" and stories QAP-5 ... QAP
 **File:** `specs/QAP-4.md`
 
 **Steps:**
-  1. QAP-5 (home shell): AC1 title/H1/no errors -> 2.1, 2.2. AC2 Projekti scrolls + skip link -> 2.3, 2.4. AC3 dialog opens, closes via x and Escape -> 3.1, 3.2. AC4 context line only for context triggers -> 3.3, 3.4. AC5 copy feedback -> 3.5. AC6 animation toggle both ways -> 2.5. AC7 no horizontal scroll 390x844 -> 2.6.
+  1. QAP-5 (home shell): AC1 title/H1/no errors -> 2.1, 2.2. AC2 Projekti scrolls -> 2.4; skip link 2.3 removed on 2026-11-30 at the site owner's request. AC3 dialog opens, closes via x and Escape -> 3.1, 3.2. AC4 context line only for context triggers -> 3.3, 3.4. AC5 copy feedback -> 3.5. AC6 animation toggle both ways -> 2.5. AC7 no horizontal scroll 390x844 -> 2.6.
     - expect: Every QAP-5 AC has at least one scenario
   2. QAP-6 (services): AC1 four tabs / first selected / one visible panel -> 4.1. AC2 keyboard navigation (exists, verified) -> 4.2. AC3 project tabs switch heading, single pressed view button -> 4.3, 4.4. AC4 app tabs switch copy -> 4.5. AC5 six steps in order with lang -> 4.6. AC6 #proizvodnja deep link (plus #aplikacije, #it-podrska) -> 4.7.
     - expect: Every QAP-6 AC has at least one scenario
@@ -88,7 +88,7 @@ Test plan for Jira epic QAP-4 "nIT - UI overhaul (v2)" and stories QAP-5 ... QAP
     - expect: no pageerror
     - expect: no response with status >= 400 whose host is nit.uganjaj.ba (kjtools.ba and bih.uganjaj.ba responses and console errors, and the THREE.js warning, are ignored; 307 redirects are fine)
 
-#### 2.3. skip link moves to the main content
+#### 2.3. skip link moves to the main content (REMOVED 2026-11-30, site owner's request)
 
 **File:** `tests/nit/home.spec.ts`
 

@@ -4,6 +4,11 @@ import { test, expect } from '../../fixtures';
 import { serviceTabs } from '../../utils/nitData';
 
 test.describe('QAP-6 Services tablist', () => {
+  // Reduced motion: the site then skips its 3D hero animation (WebGL), which loaded the main
+  // thread enough to hang WebKit clicks and slow Firefox teardown under parallel runs.
+  // The animation itself is covered in home.spec.ts with full motion.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
   test.beforeEach(async ({ nitHome }) => {
     await nitHome.goto('?lang=bs');
   });

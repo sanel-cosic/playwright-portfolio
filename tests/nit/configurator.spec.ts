@@ -5,6 +5,14 @@ import { ConfiguratorPage } from '../../pages/nit/ConfiguratorPage';
 import { parseLocalNumbers, type ConfiguratorModel } from '../../utils/nitData';
 
 test.describe('QAP-8 Configurator', () => {
+  // Reduced motion: the home-page embed test then skips the site's 3D hero animation, and the
+  // configurator snaps its 3D view changes instead of animating them (no logic depends on it).
+  // Less main-thread load: clicks and app boot stayed within the timeouts under parallel runs.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  // WebKit renders the configurator's 3D view in software: under parallel load each change
+  // (model, size, add) took 5–12 s in traces. Triple the time budget there; assertions unchanged.
+  test.slow(({ browserName }) => browserName === 'webkit', 'WebKit renders the 3D configurator in software');
+
   test('default Luma 1000 x 2100 shows a positive price @smoke', async ({ configurator }) => {
     // 1. configurator.goto() (/konfigurator.html?lang=bs, redirects to /konfigurator)
     await configurator.goto();
@@ -272,7 +280,7 @@ test.describe('QAP-8 Configurator', () => {
     await nitHome.goto('?lang=bs');
 
     // 1. nitHome.goto('?lang=bs'); scroll to #isprobaj; use ConfiguratorPage on the iframe
-    await nitHome.configuratorSection.scrollIntoViewIfNeeded();
+    await nitHome.openConfigurator();
     const embedded = new ConfiguratorPage(nitHome.configFrame);
     await expect(embedded.modelGroup).toBeVisible();
     await expect(embedded.model('Luma')).toHaveAttribute('aria-pressed', 'true');
@@ -281,6 +289,7 @@ test.describe('QAP-8 Configurator', () => {
     await expect(nitHome.fullToolLink).toHaveAttribute('href', '/konfigurator.html?lang=bs');
 
     await nitHome.fullToolLink.click();
+    await configurator.waitUntilReady();
     await expect(configurator.heading).toHaveText('Konfigurator prozora i vrata');
     await expect(configurator.model('Luma')).toHaveAttribute('aria-pressed', 'true');
     await expect(configurator.width).toHaveValue('1000');

@@ -1,11 +1,10 @@
 import { type FrameLocator, type Locator, type Page, expect } from '@playwright/test';
 import { serviceTabs, type ServicePanel } from '../../utils/nitData';
+import { ConfiguratorPage } from './ConfiguratorPage';
 
 /** The nIT home page (v2): header, hero, services tabs, project showcase, configurator embed. */
 export class NitHomePage {
   readonly heading: Locator;
-  readonly skipLink: Locator;
-  readonly main: Locator;
   readonly mainNav: Locator;
   readonly projectsLink: Locator;
   readonly projectsSection: Locator;
@@ -44,8 +43,6 @@ export class NitHomePage {
 
   constructor(private readonly page: Page) {
     this.heading = page.getByRole('heading', { level: 1 });
-    this.skipLink = page.getByRole('link', { name: 'Preskoči na sadržaj' });
-    this.main = page.locator('#sadrzaj');
     this.mainNav = page.getByRole('navigation', { name: 'Glavna navigacija' });
     this.projectsLink = this.mainNav.getByRole('link', { name: 'Projekti' });
     this.projectsSection = page.locator('#projekti');
@@ -85,8 +82,28 @@ export class NitHomePage {
     this.languageToggle = this.languageMenu.locator('summary');
   }
 
+  /**
+   * The project showcase embeds third-party sites (kjtools.ba, bih.uganjaj.ba and its
+   * workers.dev API) in iframes: about half of all requests on a home-page load. They are
+   * out of scope (QAP-4) and, under parallel load, were the reason page.goto timed out
+   * waiting for 'load'. Stub them with an empty page; the site's own files load as usual.
+   * Tests only read the visit links' hrefs, never the iframe content.
+   */
+  private async stubThirdPartyEmbeds() {
+    if (this.embedsStubbed) return;
+    this.embedsStubbed = true;
+    // A regex, not a predicate function: a function makes every request round-trip
+    // through the test process to be matched, which itself cost seconds under load.
+    await this.page.route(
+      /^https?:\/\/([^/]*\.)?(kjtools\.ba|bih\.uganjaj\.ba|workers\.dev)(:\d+)?\//,
+      route => route.fulfill({ status: 200, contentType: 'text/html', body: '' }),
+    );
+  }
+  private embedsStubbed = false;
+
   /** Opens the page. Pass e.g. '?lang=en' or '?lang=bs#proizvodnja'. */
   async goto(query = '') {
+    await this.stubThirdPartyEmbeds();
     // Keep the default 'load': before it, fonts and the iframes still shift the layout.
     await this.page.goto('/' + query);
     await expect(this.heading).toBeVisible();
@@ -100,6 +117,17 @@ export class NitHomePage {
 
   servicePanel(panel: ServicePanel): Locator {
     return this.page.locator(`#service-${panel}`);
+  }
+
+  /**
+   * Scrolls to the embedded configurator and waits until its app has rendered. The iframe
+   * gets its src from JS, loads lazily and then boots a 3D app, which can take longer than
+   * the default 5 s assertion timeout under parallel load.
+   */
+  async openConfigurator() {
+    await this.configuratorSection.scrollIntoViewIfNeeded();
+    await expect(this.configFrameElement).toHaveAttribute('src', /konfigurator\.html\?embed=1/);
+    await new ConfiguratorPage(this.configFrame).waitUntilReady();
   }
 
   /** Selects a service tab (bs name) and waits until its panel is shown. */

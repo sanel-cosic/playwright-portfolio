@@ -52,6 +52,14 @@ End-to-end test automation portfolio. Playwright + TypeScript. Three systems und
   - Validation is native: check `validity.valid` (page-object `isValid`), not the
     browser-locale message text.
   - Ignore third-party noise: kjtools.ba 404s and the THREE.js WebGL warning.
+  - Load: `nitHome.goto()` stubs the out-of-scope showcase iframes (kjtools.ba, bih.uganjaj.ba,
+    workers.dev); never assert inside them. Specs that don't test the hero animation use
+    `test.use({ contextOptions: { reducedMotion: 'reduce' } })` so the site skips its WebGL hero.
+    Wait for the configurator with `waitUntilReady()` / `nitHome.openConfigurator()`; WebKit gets
+    `test.slow()` in the configurator spec (software 3D rendering).
+  - Known issues agreed with the site owner (2026-11-30), skipped per browser with a reason:
+    animation toggle in Firefox, "page loads without script errors" in WebKit. Don't "fix" these
+    without asking.
   - Don't re-implement the site's pricing/planning formulas. Assert relationships between
     the numbers on screen, explicit rules from the page, boundaries and metamorphic rules
     (e.g. an earlier start must never finish later). Parse numbers with `parseLocalNumber`.

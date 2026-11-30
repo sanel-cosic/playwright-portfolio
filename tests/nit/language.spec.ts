@@ -31,6 +31,11 @@ const translated = [
 ];
 
 test.describe('QAP-7 Language switcher', () => {
+  // Reduced motion: the site then skips its 3D hero animation (WebGL), which loaded the main
+  // thread enough to hang WebKit clicks and slow Firefox teardown under parallel runs.
+  // The animation itself is covered in home.spec.ts with full motion.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
   test('default language is Bosanski @smoke', async ({ nitHome }) => {
     // 1. Fresh context, open the home page without a query and open the flag menu
     await nitHome.goto();

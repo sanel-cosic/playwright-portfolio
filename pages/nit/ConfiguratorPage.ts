@@ -80,7 +80,16 @@ export class ConfiguratorPage {
   async goto(query = '?lang=bs') {
     const page = this.root as Page;
     await page.goto('/konfigurator.html' + query);
-    await expect(this.modelGroup).toBeVisible();
+    await this.waitUntilReady();
+  }
+
+  /**
+   * Waits until the app has rendered its model buttons. The group element exists before the
+   * app boots (empty, so hidden); booting the 3D app can take longer than the default 5 s
+   * assertion timeout under parallel load, so this one wait gets more time.
+   */
+  async waitUntilReady() {
+    await expect(this.modelGroup.getByRole('button').first()).toBeVisible({ timeout: 20_000 });
   }
 
   model(name: ConfiguratorModel): Locator {
