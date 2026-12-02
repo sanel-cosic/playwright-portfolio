@@ -1,8 +1,8 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 
 /**
- * The contact <dialog> on the home page. It currently has no accessible name
- * (possible a11y bug, QAP-4), so it is located by id rather than by role + name.
+ * The contact <dialog> on the home page, named by its heading (aria-labelledby).
+ * Located by role + name, so opening it also checks that it is announced correctly.
  */
 export class ContactDialog {
   readonly root: Locator;
@@ -14,7 +14,7 @@ export class ContactDialog {
   readonly context: Locator;
 
   constructor(private readonly page: Page) {
-    this.root = page.locator('#contact-dialog');
+    this.root = page.getByRole('dialog', { name: 'Razgovarajmo o projektu' });
     this.heading = this.root.getByRole('heading', { name: 'Razgovarajmo o projektu' });
     this.closeButton = this.root.getByRole('button', { name: 'Zatvori kontakt' });
     this.copyButton = this.root.getByRole('button', { name: 'Kopiraj email adresu' });
