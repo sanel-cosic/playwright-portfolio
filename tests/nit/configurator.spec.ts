@@ -286,7 +286,7 @@ test.describe('QAP-8 Configurator', () => {
     await expect(embedded.model('Luma')).toHaveAttribute('aria-pressed', 'true');
 
     await expect(nitHome.fullToolLink).toHaveText('Otvori cijeli alat ↗');
-    await expect(nitHome.fullToolLink).toHaveAttribute('href', '/konfigurator.html?lang=bs');
+    await expect(nitHome.fullToolLink).toHaveAttribute('href', /^\/konfigurator(\.html)?\?lang=bs$/);
 
     await nitHome.fullToolLink.click();
     await configurator.waitUntilReady();
@@ -301,7 +301,7 @@ test.describe('QAP-8 Configurator', () => {
 
     await expect(nitHome.configFrameElement).toHaveAttribute('src', /lang=en$/);
     await expect(nitHome.fullToolLink).toHaveText('Open the full tool ↗');
-    await expect(nitHome.fullToolLink).toHaveAttribute('href', '/konfigurator.html?lang=en');
+    await expect(nitHome.fullToolLink).toHaveAttribute('href', /^\/konfigurator(\.html)?\?lang=en$/);
   });
 
   test('user can add a selection to the demo inquiry', async ({ configurator }) => {

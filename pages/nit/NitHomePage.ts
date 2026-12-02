@@ -126,7 +126,8 @@ export class NitHomePage {
    */
   async openConfigurator() {
     await this.configuratorSection.scrollIntoViewIfNeeded();
-    await expect(this.configFrameElement).toHaveAttribute('src', /konfigurator\.html\?embed=1/);
+    // The live site dropped ".html" from the address (2026-12); both spellings open the same page
+    await expect(this.configFrameElement).toHaveAttribute('src', /^\/?konfigurator(\.html)?\?embed=1&lang=/);
     await new ConfiguratorPage(this.configFrame).waitUntilReady();
   }
 
